@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AugustFlower — Boutique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #c5a059; --dark: #1a1a1a; --soft: #f8f9fa; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Montserrat', sans-serif; background: #ffffff; color: var(--dark); overflow-x: hidden; }
+        
+        /* Плавные переходы */
+        .page { display: none; min-height: 100vh; animation: fadeIn 0.8s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ГЛАВНАЯ */
+        .hero { 
+            height: 100vh; background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('rozy.jpg'); 
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center;
+        }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3.5rem; letter-spacing: -1px; margin-bottom: 20px; }
+        .btn-start { 
+            padding: 20px 50px; background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid rgba(255,255,255,0.5); 
+            border-radius: 50px; font-weight: 600; cursor: pointer; backdrop-filter: blur(10px); transition: 0.3s; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .btn-start:hover { background: white; color: var(--dark); }
+
+        /* КАТАЛОГ */
+        .catalog-header { padding: 25px 20px; background: white; position: sticky; top: 0; z-index: 100; box-shadow: 0 5px 20px rgba(0,0,0,0.03); }
+        .search-bar { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid #eee; background: var(--soft); margin-bottom: 15px; outline: none; }
+        .filters { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+        .filter-btn { padding: 10px 20px; border-radius: 25px; border: 1px solid #eee; background: white; font-size: 0.75rem; white-space: nowrap; cursor: pointer; transition: 0.3s; }
+        .filter-btn.active { background: var(--dark); color: white; border-color: var(--dark); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 20px; padding: 20px; }
+        .flower-card { border-radius: 20px; overflow: hidden; border: 1px solid #f4f4f4; transition: 0.3s; }
+        .flower-card img { width: 100%; height: 220px; object-fit: cover; }
+        .info { padding: 15px; text-align: center; }
+        .price { color: var(--gold); font-weight: 700; }
+
+        /* ФОРМА ЗАКАЗА */
+        .order-container { max-width: 550px; margin: 0 auto; padding: 20px; }
+        .form-card { background: white; padding: 30px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.05); }
+        .section-title { font-size: 0.75rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin: 25px 0 15px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.7rem; font-weight: 600; color: #aaa; margin-bottom: 5px; text-transform: uppercase; }
+        input, textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #eee; background: #fafafa; font-family: inherit; font-size: 1rem; outline: none; }
+        input:focus { border-color: var(--gold); background: #fff; }
+        
+        .btn-order { width: 100%; padding: 22px; background: var(--dark); color: white; border: none; border-radius: 15px; font-weight: 600; cursor: pointer; text-transform: uppercase; margin-top: 20px; transition: 0.3s; }
+        .btn-order:active { transform: scale(0.97); }
+
+        /* 2ГИС БЛОК */
+        .location-box { background: var(--soft); padding: 30px 20px; text-align: center; border-radius: 25px; margin: 20px; }
+        .btn-2gis { display: inline-block; margin-top: 15px; padding: 12px 25px; background: #24bd1d; color: white; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div id="home-page" class="page active">
+        <section class="hero">
+            <h1>AugustFlower</h1>
+            <p>Premium Floral Boutique • Astana</p>
+            <button class="btn-start" onclick="showPage('catalog-page')">Смотреть букеты</button>
+        </section>
+    </div>
+
+    <div id="catalog-page" class="page">
+        <div class="catalog-header">
+            <input type="text" class="search-bar" placeholder="Найти любимые цветы..." oninput="filterBySearch(this.value)">
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterByPrice('all', this)">Все</button>
+                <button class="filter-btn" onclick="filterByPrice(20000, this)">До 20 000 ₸</button>
+                <button class="filter-btn" onclick="filterByPrice(35000, this)">До 35 000 ₸</button>
+                <button class="filter-btn" onclick="filterByPrice(99999, this)">Premium</button>
+            </div>
+        </div>
+        
+        <div class="grid" id="flower-grid"></div>
+
+        <div class="location-box">
+            <h3 style="font-family: 'Playfair Display';">Наш бутик</h3>
+            <p style="font-size: 0.85rem; color: #777; margin-top: 5px;">Астана, пр. Мангилик Ел, 52</p>
+            <a href="https://2gis.kz/astana/geo/70000001061889517" target="_blank" class="btn-2gis">Открыть в 2ГИС</a>
+        </div>
+    </div>
+
+    <div id="booking-page" class="page">
+        <nav style="padding: 20px; text-align: left;">
+            <button onclick="showPage('catalog-page')" style="border:none; background:none; color:var(--gold); font-weight:600; cursor:pointer;">← К ВЫБОРУ</button>
+        </nav>
+
+        <div class="order-container">
+            <div class="form-card">
+                <div style="display:flex; align-items:center; gap:15px; margin-bottom:25px; border-bottom:1px solid #eee; padding-bottom:15px;">
+                    <img id="order-img" src="" style="width:60px; height:60px; border-radius:12px; object-fit:cover;">
+                    <div><h3 id="order-name"></h3><p id="order-price" class="price"></p></div>
+                </div>
+
+                <form id="mainForm">
+                    <p class="section-title">Контакты</p>
+                    <div class="input-group"><label>Ваше Имя</label><input type="text" id="u_name" required></div>
+                    <div class="input-group"><label>Ваш Телефон (Отправитель)</label><input type="tel" id="u_phone" placeholder="+7" required></div>
+                    <div class="input-group"><label>Телефон Получателя</label><input type="tel" id="r_phone" placeholder="+7" required></div>
+
+                    <p class="section-title">Адрес доставки</p>
+                    <div class="input-group"><label>Улица и номер дома</label><input type="text" id="address_street" placeholder="Напр: ул. Достык, 10" required></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="input-group"><label>Кв / Офис</label><input type="text" id="address_apt" placeholder="123"></div>
+                        <div class="input-group"><label>Подъезд / Этаж</label><input type="text" id="address_floor" placeholder="2 под, 4 эт"></div>
+                    </div>
+
+                    <p class="section-title">Дата и время</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="input-group"><label>День</label><input type="date" id="o_date" required></div>
+                        <div class="input-group"><label>Точное время</label><input type="time" id="o_time" required></div>
+                    </div>
+
+                    <p class="section-title">Дополнительно</p>
+                    <div class="input-group"><label>Номер Kaspi для счета</label><input type="tel" id="k_phone" placeholder="+7..." required></div>
+                    <div class="input-group"><label>Текст в открытку</label><textarea id="comment" rows="3" placeholder="Что написать в записке?"></textarea></div>
+
+                    <button type="submit" class="btn-order">Оформить заказ</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = '8507122907:AAEviSAAXPDtmZCuOQ7BFOfblWLQQxq4rsk';
+        const chatId = '7521078965';
+
+        const flowers = [
+            { name: 'Диантусы August', price: 18000, img: 'diantus.jpg' },
+            { name: 'Гортензия Cloud', price: 28000, img: 'gorz.jpg' },
+            { name: 'Пионы Premium', price: 30000, img: 'piony.jpg' },
+            { name: 'Розы Red Paris', price: 45000, img: 'rozy.jpg' }
+        ];
+
+        function renderFlowers(data) {
+            const grid = document.getElementById('flower-grid');
+            grid.innerHTML = data.map(f => `
+                <div class="flower-card" onclick="startOrder('${f.name}', '${f.price.toLocaleString()} ₸', '${f.img}')">
+                    <img src="${f.img}">
+                    <div class="info"><h3>${f.name}</h3><p class="price">${f.price.toLocaleString()} ₸</p></div>
+                </div>
+            `).join('');
+        }
+
+        function filterBySearch(val) {
+            renderFlowers(flowers.filter(f => f.name.toLowerCase().includes(val.toLowerCase())));
+        }
+
+        function filterByPrice(limit, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(limit === 'all') renderFlowers(flowers);
+            else renderFlowers(flowers.filter(f => f.price <= limit));
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+            if(id === 'catalog-page') renderFlowers(flowers);
+        }
+
+        function startOrder(name, price, img) {
+            document.getElementById('order-name').innerText = name;
+            document.getElementById('order-price').innerText = price;
+            document.getElementById('order-img').src = img;
+            showPage('booking-page');
+        }
+
+        document.getElementById('mainForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const street = document.getElementById('address_street').value;
+            const apt = document.getElementById('address_apt').value || 'Частный дом';
+            const floor = document.getElementById('address_floor').value || '-';
+
+            const message = `✨ НОВЫЙ ЗАКАЗ AUGUSTFLOWER\n\n` +
+                `💐 Товар: ${document.getElementById('order-name').innerText}\n` +
+                `💰 Сумма: ${document.getElementById('order-price').innerText}\n\n` +
+                `📍 АДРЕС:\n🏠 ${street}\n🚪 Кв/Офис: ${apt}\n🏢 Подъезд: ${floor}\n\n` +
+                `👤 Отправитель: ${document.getElementById('u_name').value}\n` +
+                `📞 Тел: ${document.getElementById('u_phone').value}\n` +
+                `🎁 Получатель: ${document.getElementById('r_phone').value}\n` +
+                `📅 Когда: ${document.getElementById('o_date').value} в ${document.getElementById('o_time').value}\n` +
+                `💳 Kaspi: ${document.getElementById('k_phone').value}\n` +
+                `💬 Открытка: ${document.getElementById('comment').value || 'Без открытки'}`;
+
+            fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: chatId, text: message })
+            }).then(() => {
+                alert('Ваш заказ принят! Менеджер скоро выставит счет в Kaspi.');
+                showPage('home-page');
+                document.getElementById('mainForm').reset();
+            });
+        });
+    </script>
+</body>
+</html>
